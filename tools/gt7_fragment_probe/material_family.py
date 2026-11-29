@@ -14,7 +14,7 @@ def pack(words):
     return struct.pack(f'<{len(words)}I', *words)
 
 
-def decode(data):
+def decode(data, *, keep_debug=False):
     if len(data) < 20 or len(data) % 4:
         raise ValueError('Invalid module size')
     words = struct.unpack(f'<{len(data)//4}I', data)
@@ -27,7 +27,7 @@ def decode(data):
             raise ValueError('Malformed instruction')
         # Ignore debug names and strings. Validate the stripped baseline too,
         # rejecting modules whose instructions reference an omitted string.
-        if op not in (5, 6, 7):
+        if keep_debug or op not in (5, 6, 7):
             inst.append((op, words[pos+1:pos+count]))
         pos += count
     return words[:5], inst
